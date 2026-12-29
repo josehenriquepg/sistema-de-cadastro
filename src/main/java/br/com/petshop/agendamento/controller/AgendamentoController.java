@@ -1,6 +1,7 @@
 package br.com.petshop.agendamento.controller;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.UUID;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -31,9 +32,10 @@ public class AgendamentoController {
     public PaginaResposta<AgendamentoResposta> listar(
             @RequestParam(required = false) SituacaoAgendamento situacao,
             @RequestParam(required = false) UUID petId,
+            @RequestParam(required = false) LocalDate data,
             @RequestParam(defaultValue = "0") @Min(0) int pagina,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int tamanho) {
-        return service.listar(situacao, petId, pagina, tamanho);
+        return service.listar(situacao, petId, data, pagina, tamanho);
     }
     @PatchMapping("/{id}/reagendar")
     @Operation(summary = "Reagendar preservando valor e duração contratados")

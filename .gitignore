@@ -33,3 +33,9 @@ target/
 .env
 .env.*
 !.env.example
+
+### Frontend ###
+node_modules/
+frontend/dist/
+.local/
+*.tsbuildinfo

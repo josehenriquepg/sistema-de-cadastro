@@ -41,6 +41,7 @@ public class UsuarioService {
     @Transactional
     public void desativar(UUID id, UUID solicitante) {
         bloquearCadastro();
+        exigirAdministradorAtivo(solicitante);
         if (id.equals(solicitante)) { throw new ConflitoException("Não é possível desativar seu próprio acesso."); }
         var usuario = repository.buscarParaAlteracao(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
@@ -49,6 +50,30 @@ public class UsuarioService {
             throw new ConflitoException("O sistema deve manter um administrador ativo.");
         }
         usuario.desativar();
+    }
+    @Transactional
+    public UsuarioResposta atualizar(UUID id, UUID solicitante, UsuarioAtualizacaoRequisicao dados) {
+        bloquearCadastro();
+        exigirAdministradorAtivo(solicitante);
+        var usuario = repository.buscarParaAlteracao(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
+        if (id.equals(solicitante) && dados.perfil() != Perfil.ADMIN) {
+            throw new ConflitoException("Não é possível remover seu próprio perfil de administrador.");
+        }
+        if (usuario.isAtivo() && usuario.getPerfil() == Perfil.ADMIN && dados.perfil() != Perfil.ADMIN
+                && repository.countByPerfilAndAtivoTrue(Perfil.ADMIN) <= 1) {
+            throw new ConflitoException("O sistema deve manter um administrador ativo.");
+        }
+        if (!usuario.getEmail().equals(dados.email()) && repository.existsByEmail(dados.email())) {
+            throw new ConflitoException("Já existe usuário com esse e-mail.");
+        }
+        usuario.atualizar(dados);
+        return UsuarioResposta.de(usuario);
+    }
+    private void exigirAdministradorAtivo(UUID id) {
+        if (repository.findById(id).filter(u -> u.isAtivo() && u.getPerfil() == Perfil.ADMIN).isEmpty()) {
+            throw new org.springframework.security.access.AccessDeniedException("Acesso revogado.");
+        }
     }
     @Transactional
     public void inicializarAdministrador(Environment ambiente, Validator validator) {

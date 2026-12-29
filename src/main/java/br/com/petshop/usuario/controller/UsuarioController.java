@@ -25,6 +25,11 @@ public class UsuarioController {
     }
     @GetMapping("/{id}")
     public UsuarioResposta buscar(@PathVariable UUID id) { return service.buscar(id); }
+    @PutMapping("/{id}")
+    public UsuarioResposta atualizar(@PathVariable UUID id, Principal principal,
+            @Valid @RequestBody UsuarioAtualizacaoRequisicao dados) {
+        return service.atualizar(id, UUID.fromString(principal.getName()), dados);
+    }
     @GetMapping
     public PaginaResposta<UsuarioResposta> listar(@RequestParam(defaultValue = "0") @Min(0) int pagina,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int tamanho) {

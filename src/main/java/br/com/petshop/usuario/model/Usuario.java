@@ -3,6 +3,7 @@ package br.com.petshop.usuario.model;
 import java.util.UUID;
 import jakarta.persistence.*;
 import br.com.petshop.usuario.dto.UsuarioRequisicao;
+import br.com.petshop.usuario.dto.UsuarioAtualizacaoRequisicao;
 
 @Entity
 @Table(name = "usuarios", schema = "petshop")
@@ -33,6 +34,9 @@ public class Usuario {
         this.senhaHash = senhaHash;
     }
     public void revogarTokens() { versaoToken++; }
+    public void atualizar(UsuarioAtualizacaoRequisicao dados) {
+        nome = dados.nome(); email = dados.email(); perfil = dados.perfil(); revogarTokens();
+    }
     public void alterarSenha(String hash) { senhaHash = hash; revogarTokens(); }
     public void desativar() { ativo = false; revogarTokens(); }
     public UUID getId() { return id; }

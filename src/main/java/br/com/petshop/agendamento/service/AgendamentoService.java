@@ -4,6 +4,7 @@ import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import br.com.petshop.agendamento.configuracao.AgendaProperties;
@@ -52,8 +53,19 @@ public class AgendamentoService {
 
     public AgendamentoResposta buscar(UUID id) { return AgendamentoResposta.de(encontrar(id)); }
 
-    public PaginaResposta<AgendamentoResposta> listar(SituacaoAgendamento situacao, UUID petId, int pagina, int tamanho) {
-        return PaginaResposta.de(repository.listar(situacao, petId,
+    public PaginaResposta<AgendamentoResposta> listar(SituacaoAgendamento situacao, UUID petId, LocalDate data, int pagina, int tamanho) {
+        var zona = ZoneId.of("America/Sao_Paulo");
+        var inicio = data == null ? null : data.atStartOfDay(zona).toInstant();
+        var fim = data == null ? null : data.plusDays(1).atStartOfDay(zona).toInstant();
+        Specification<Agendamento> filtro = (root, query, cb) -> {
+            var filtros = new ArrayList<jakarta.persistence.criteria.Predicate>();
+            if (situacao != null) filtros.add(cb.equal(root.get("situacao"), situacao));
+            if (petId != null) filtros.add(cb.equal(root.get("pet").get("id"), petId));
+            if (inicio != null) filtros.add(cb.greaterThanOrEqualTo(root.get("inicio"), inicio));
+            if (fim != null) filtros.add(cb.lessThan(root.get("inicio"), fim));
+            return cb.and(filtros.toArray(jakarta.persistence.criteria.Predicate[]::new));
+        };
+        return PaginaResposta.de(repository.findAll(filtro,
                 PageRequest.of(pagina, tamanho, Sort.by("inicio", "id"))).map(AgendamentoResposta::de));
     }
 

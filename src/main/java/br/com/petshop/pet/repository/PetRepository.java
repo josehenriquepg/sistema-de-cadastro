@@ -14,5 +14,6 @@ public interface PetRepository extends JpaRepository<Pet, UUID> {
     Optional<Pet> buscarParaAlteracao(@Param("id") UUID id);
 
     @Query("select p from Pet p where (:ativo is null or p.ativo = :ativo) and (:tutorId is null or p.tutor.id = :tutorId)")
+    @EntityGraph(attributePaths = "tutor")
     Page<Pet> listar(@Param("ativo") Boolean ativo, @Param("tutorId") UUID tutorId, Pageable pageable);
 }
